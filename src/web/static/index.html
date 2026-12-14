@@ -10,13 +10,17 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <!-- Concentric Horizon Arcs Background -->
-  <div class="bg-arcs" aria-hidden="true">
-    <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax meet" fill="none">
-      <circle cx="720" cy="260" r="140" />
-      <circle cx="720" cy="260" r="220" />
-      <circle cx="720" cy="260" r="300" />
-      <circle cx="720" cy="260" r="380" />
+  <!-- Smooth Single-Peak Mountain Background -->
+  <div class="bg-mountain" aria-hidden="true">
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="none" fill="none">
+      <path
+        d="M 0 420 Q 340 385, 560 155 Q 720 35, 880 155 Q 1100 385, 1440 420 Z"
+        class="mountain-shape"
+      />
+      <path
+        d="M 0 420 Q 340 385, 560 155 Q 720 35, 880 155 Q 1100 385, 1440 420"
+        class="mountain-outline"
+      />
     </svg>
   </div>
 
