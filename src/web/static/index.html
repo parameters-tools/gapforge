@@ -10,17 +10,25 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <!-- Smooth Single-Peak Mountain Background -->
-  <div class="bg-mountain" aria-hidden="true">
-    <svg viewBox="0 0 1440 420" preserveAspectRatio="none" fill="none">
-      <path
-        d="M 0 420 Q 340 385, 560 155 Q 720 35, 880 155 Q 1100 385, 1440 420 Z"
-        class="mountain-shape"
-      />
-      <path
-        d="M 0 420 Q 340 385, 560 155 Q 720 35, 880 155 Q 1100 385, 1440 420"
-        class="mountain-outline"
-      />
+  <!-- Perspective Horizon Lines Background -->
+  <div class="bg-horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none">
+      <!-- Horizontal perspective bands -->
+      <line x1="0" y1="24" x2="1440" y2="24" />
+      <line x1="0" y1="54" x2="1440" y2="54" />
+      <line x1="0" y1="94" x2="1440" y2="94" />
+      <line x1="0" y1="146" x2="1440" y2="146" />
+      <line x1="0" y1="208" x2="1440" y2="208" />
+      <!-- Converging rays toward vanishing point (720, -140) -->
+      <line x1="720" y1="-140" x2="-360" y2="240" />
+      <line x1="720" y1="-140" x2="0" y2="240" />
+      <line x1="720" y1="-140" x2="288" y2="240" />
+      <line x1="720" y1="-140" x2="540" y2="240" />
+      <line x1="720" y1="-140" x2="720" y2="240" />
+      <line x1="720" y1="-140" x2="900" y2="240" />
+      <line x1="720" y1="-140" x2="1152" y2="240" />
+      <line x1="720" y1="-140" x2="1440" y2="240" />
+      <line x1="720" y1="-140" x2="1800" y2="240" />
     </svg>
   </div>
 
