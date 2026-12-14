@@ -790,7 +790,17 @@ navClearCacheBtn.addEventListener("click", handleClearCache);
 loadHealth();
 loadReports();
 
+const urlParams = new URLSearchParams(window.location.search);
+const initialQuery = urlParams.get("q");
+const initialReport = urlParams.get("report");
 const initialHash = window.location.hash.replace("#", "");
-if (initialHash === "reports" || initialHash === "saved") {
+
+if (initialReport) {
+  openReport(initialReport);
+} else if (initialQuery) {
+  queryInput.value = initialQuery;
+  updateDetectedRepoPill();
+  queryInput.focus();
+} else if (initialHash === "reports" || initialHash === "saved") {
   switchView(initialHash);
 }

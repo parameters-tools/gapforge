@@ -11,7 +11,7 @@
 </head>
 <body>
   <!-- Smooth Single-Peak Mountain Background -->
-  <div class="bg-mountain" aria-hidden="true">
+  <div class="bg-mountain" id="bg-mountain" aria-hidden="true">
     <svg viewBox="0 0 1440 420" preserveAspectRatio="none" fill="none">
       <path
         d="M 0 420 Q 340 385, 560 155 Q 720 35, 880 155 Q 1100 385, 1440 420 Z"
@@ -36,8 +36,8 @@
 
       <nav class="nav-links">
         <a href="#how-it-works" class="nav-link">Pipeline</a>
+        <a href="#recent-briefs" class="nav-link">Recent Briefs</a>
         <a href="#cli-and-web" class="nav-link">Interfaces</a>
-        <a href="/#reports" class="nav-link">Reports</a>
       </nav>
 
       <div class="nav-right">
@@ -58,10 +58,17 @@
           GapForge mines high-traction repositories for real user friction, maintainer
           scope boundaries, and unmerged PRs — then synthesizes evidence-backed companion tool proposals.
         </p>
-        <div class="hero-actions">
-          <a href="/" class="btn-solid">Start Researching →</a>
-          <a href="#how-it-works" class="btn-outline">How It Works</a>
-        </div>
+
+        <!-- Quick-Launch Query Bar -->
+        <form class="quick-launch" id="quick-launch-form">
+          <input
+            type="text"
+            id="quick-launch-input"
+            class="quick-input"
+            placeholder="Try: Rust AI CLI tools, or paste github.com/owner/repo..."
+          />
+          <button type="submit" class="quick-submit">Start Research →</button>
+        </form>
       </div>
 
       <div class="hero-art" aria-hidden="true">
@@ -83,45 +90,96 @@
       </div>
     </section>
 
-    <!-- 3-Stage Pipeline -->
-    <section class="section" id="how-it-works">
+    <!-- Live Telemetry Strip -->
+    <section class="stats-grid reveal" id="landing-stats" aria-label="Live workspace statistics">
+      <div class="stat-cell">
+        <span class="stat-label mono">REPORTS GENERATED</span>
+        <span class="stat-value mono" id="stat-reports">—</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label mono">TOOL PROPOSALS</span>
+        <span class="stat-value mono" id="stat-proposals">—</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label mono">REPOSITORIES MINED</span>
+        <span class="stat-value mono" id="stat-repos">—</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label mono">ACTIVE ENGINE</span>
+        <span class="stat-value mono" id="stat-engine">—</span>
+      </div>
+    </section>
+
+    <!-- 3-Stage Interactive Pipeline -->
+    <section class="section reveal" id="how-it-works">
       <div class="section-head">
         <span class="eyebrow mono">THREE-STAGE ENGINE</span>
-        <h2>From raw GitHub signal to validated product specs.</h2>
+        <h2>Click any stage to inspect its GraphQL signal.</h2>
       </div>
 
       <div class="grid-3">
-        <article class="box-card">
-          <div class="step-num mono">01 / DISCOVER</div>
+        <button type="button" class="box-card stage-card active" data-stage="discover">
+          <div class="stage-card-top">
+            <span class="step-num mono">01 / DISCOVER</span>
+            <span class="stage-toggle mono">Inspect</span>
+          </div>
           <h3>Broad Triage</h3>
           <p>
             Queries GitHub GraphQL v4 for active repositories by topic, language, and star traction,
             automatically skipping archived projects and static awesome-lists.
           </p>
-        </article>
+        </button>
 
-        <article class="box-card">
-          <div class="step-num mono">02 / MINE</div>
+        <button type="button" class="box-card stage-card" data-stage="mine">
+          <div class="stage-card-top">
+            <span class="step-num mono">02 / MINE</span>
+            <span class="stage-toggle mono">Inspect</span>
+          </div>
           <h3>Deep Pain Extraction</h3>
           <p>
             Reads the README, top 10 most-discussed open issues, thumbs-up counts, maintainer
             <code>OWNER</code>/<code>MEMBER</code> scope rejections, and unmerged closed PRs.
           </p>
-        </article>
+        </button>
 
-        <article class="box-card">
-          <div class="step-num mono">03 / DEDUPLICATE</div>
+        <button type="button" class="box-card stage-card" data-stage="deduplicate">
+          <div class="stage-card-top">
+            <span class="step-num mono">03 / DEDUPLICATE</span>
+            <span class="stage-toggle mono">Inspect</span>
+          </div>
           <h3>Ecosystem Verification</h3>
           <p>
             Searches GitHub for existing wrappers, CLIs, and dashboards before finalizing any
             proposal, assigning a 1–10 validation score backed by real issue URLs.
           </p>
-        </article>
+        </button>
+      </div>
+
+      <div class="inspector-box" id="stage-inspector">
+        <div class="inspector-head mono">
+          <span id="inspector-title">STAGE 01 · discover_repos(domain, language, top_n, min_stars, timeframe)</span>
+        </div>
+        <pre class="inspector-code mono" id="inspector-code"></pre>
+      </div>
+    </section>
+
+    <!-- Live Recent Briefs -->
+    <section class="section reveal" id="recent-briefs">
+      <div class="section-head-row">
+        <div class="section-head">
+          <span class="eyebrow mono">LIVE OUTPUTS</span>
+          <h2>Recent Research Briefs</h2>
+        </div>
+        <a href="/#reports" class="btn-outline-sm mono">View All Reports →</a>
+      </div>
+
+      <div class="grid-3" id="landing-recent-grid">
+        <div class="box-card muted-card">Loading recent briefs...</div>
       </div>
     </section>
 
     <!-- Interfaces & Caching -->
-    <section class="section" id="cli-and-web">
+    <section class="section reveal" id="cli-and-web">
       <div class="section-head">
         <span class="eyebrow mono">WEB &amp; TERMINAL</span>
         <h2>Built for interactive exploration and automated workflows.</h2>
@@ -156,5 +214,7 @@
       <a href="/" class="btn-solid-sm">Launch App →</a>
     </footer>
   </div>
+
+  <script src="/static/landing.js"></script>
 </body>
 </html>
