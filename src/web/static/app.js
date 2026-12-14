@@ -702,14 +702,14 @@ function resetDinoState() {
     playerY: 122 - 22,
     playerSize: 22,
     vy: 0,
-    gravity: 0.68,
-    jumpForce: -11.4,
+    gravity: 0.56,
+    jumpForce: -10.4,
     grounded: true,
-    speed: 4.8,
+    speed: 3.1,
     score: 0,
     hiScore: hi,
     frame: 0,
-    nextSpawn: 48,
+    nextSpawn: 68,
     obstacles: [],
     ticks: [80, 210, 340, 490, 620, 740],
     gameOver: false,
@@ -749,8 +749,8 @@ function stepDinoGame() {
 
   if (!st.gameOver) {
     st.frame += 1;
-    st.score += 0.14;
-    st.speed = Math.min(9.5, 4.8 + st.score * 0.004);
+    st.score += 0.1;
+    st.speed = Math.min(5.6, 3.1 + st.score * 0.002);
 
     if (st.score > st.hiScore) {
       st.hiScore = Math.floor(st.score);
@@ -782,7 +782,7 @@ function stepDinoGame() {
       ];
       const v = variants[Math.floor(Math.random() * variants.length)];
       st.obstacles.push({ x: w + 10, w: v.w, h: v.h });
-      st.nextSpawn = Math.floor(44 + Math.random() * 46 - Math.min(18, st.score * 0.02));
+      st.nextSpawn = Math.floor(68 + Math.random() * 58 - Math.min(18, st.score * 0.015));
     }
 
     // Move obstacles & check AABB collision (2px forgiving inset)
