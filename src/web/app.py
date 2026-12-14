@@ -13,7 +13,14 @@ from fastapi.staticfiles import StaticFiles
 
 from src.agent.loop import run_research_agent
 from src.cache.sqlite_store import SQLiteCache
-from src.config import GITHUB_TOKEN, LLM_API_KEY, LLM_MODEL, validate_config
+from src.config import (
+    CACHE_TTL_HOURS,
+    GITHUB_TOKEN,
+    LLM_API_KEY,
+    LLM_BASE_URL,
+    LLM_MODEL,
+    validate_config,
+)
 from src.export import render_markdown_report, save_report_files
 from src.schemas.proposals import ResearchReport
 
@@ -51,12 +58,17 @@ def landing() -> HTMLResponse:
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    """Return service health, active model name, and credential readiness."""
+    """Return service health, active model name, credential readiness, and cache stats."""
+    cache_stats = SQLiteCache().stats()
     return {
         "status": "ok",
         "model": LLM_MODEL,
+        "llm_base_url": LLM_BASE_URL,
         "github_configured": bool(GITHUB_TOKEN),
         "llm_configured": bool(LLM_API_KEY),
+        "cache_ttl_hours": CACHE_TTL_HOURS,
+        "cache_entries": cache_stats["entries"],
+        "cache_size_kb": cache_stats["size_kb"],
     }
 
 

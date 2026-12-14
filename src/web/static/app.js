@@ -26,7 +26,14 @@ const stopBtn = document.getElementById("stop-btn");
 
 const githubStatusText = document.getElementById("github-status-text");
 const modelBadge = document.getElementById("model-badge");
-const modelPopover = document.getElementById("model-popover");
+const settingsBtn = document.getElementById("settings-btn");
+const settingsModal = document.getElementById("settings-modal");
+const closeSettingsBtn = document.getElementById("close-settings-btn");
+const settingsReportsCount = document.getElementById("settings-reports-count");
+const settingsProposalsCount = document.getElementById("settings-proposals-count");
+const settingsCacheStats = document.getElementById("settings-cache-stats");
+const settingsLlmUrl = document.getElementById("settings-llm-url");
+const settingsTtlHours = document.getElementById("settings-ttl-hours");
 const navPopoverModel = document.getElementById("nav-popover-model");
 const navPopoverGithub = document.getElementById("nav-popover-github");
 const navPopoverLlm = document.getElementById("nav-popover-llm");
@@ -244,15 +251,29 @@ saveReportBtn.addEventListener("click", () => {
   toggleSavedReport(activeFilename);
 });
 
-/* Popovers & Cache Sync */
+/* Settings Hero Modal & Cache Sync */
+function openSettingsModal() {
+  cachePopover.classList.add("hidden");
+  settingsModal.classList.remove("hidden");
+  loadHealth();
+  const totalProposals = allReports.reduce((acc, r) => acc + (r.proposal_count || 0), 0);
+  settingsReportsCount.textContent = String(allReports.length);
+  settingsProposalsCount.textContent = String(totalProposals);
+}
+
+function closeSettingsModal() {
+  settingsModal.classList.add("hidden");
+}
+
 cachePopoverBtn.addEventListener("click", () => {
-  modelPopover.classList.add("hidden");
   cachePopover.classList.toggle("hidden");
 });
 
-modelBadge.addEventListener("click", () => {
-  cachePopover.classList.add("hidden");
-  modelPopover.classList.toggle("hidden");
+modelBadge.addEventListener("click", openSettingsModal);
+settingsBtn.addEventListener("click", openSettingsModal);
+closeSettingsBtn.addEventListener("click", closeSettingsModal);
+settingsModal.addEventListener("click", (e) => {
+  if (e.target === settingsModal) closeSettingsModal();
 });
 
 useCacheToggle.addEventListener("change", () => {
@@ -267,15 +288,12 @@ document.addEventListener("click", (e) => {
   if (!cachePopover.contains(e.target) && !cachePopoverBtn.contains(e.target)) {
     cachePopover.classList.add("hidden");
   }
-  if (!modelPopover.contains(e.target) && !modelBadge.contains(e.target)) {
-    modelPopover.classList.add("hidden");
-  }
 });
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     cachePopover.classList.add("hidden");
-    modelPopover.classList.add("hidden");
+    closeSettingsModal();
     mdModal.classList.add("hidden");
   }
 });
@@ -589,8 +607,16 @@ async function loadHealth() {
     githubStatusText.textContent = data.github_configured ? "GitHub Connected" : "Connect GitHub";
     popoverModel.textContent = modelName;
     navPopoverModel.textContent = modelName;
+    settingsLlmUrl.textContent = data.llm_base_url || "—";
+    settingsTtlHours.textContent = String(data.cache_ttl_hours ?? 24);
+    settingsCacheStats.textContent = `${data.cache_entries ?? 0} (${data.cache_size_kb ?? 0} KB)`;
+
     navPopoverGithub.textContent = data.github_configured ? "Connected" : "Missing Token";
+    navPopoverGithub.className = `mono status-chip ${data.github_configured ? "ok" : "warn"}`;
+
     navPopoverLlm.textContent = data.llm_configured ? "Configured" : "Missing Key";
+    navPopoverLlm.className = `mono status-chip ${data.llm_configured ? "ok" : "warn"}`;
+
     modelBadge.textContent = formatModelShortTag(modelName);
     modelBadge.title = `Model: ${modelName}`;
   } catch {
@@ -779,6 +805,7 @@ async function handleClearCache() {
     const res = await fetch("/api/cache/clear", { method: "POST" });
     const data = await res.json();
     showToast(`Cleared ${data.cleared} cached entries.`);
+    loadHealth();
   } catch {
     showToast("Failed to clear cache.");
   }

@@ -50,30 +50,13 @@
           <span id="github-status-text">GitHub Ready</span>
         </div>
         <button type="button" class="square-badge mono" id="theme-toggle-btn" title="Toggle Dark/Light Mode">◐</button>
-        <div class="nav-popover-anchor">
-          <button type="button" class="square-badge mono" id="model-badge" title="Model &amp; Settings">...</button>
-          <div class="popover-box nav-popover hidden" id="model-popover">
-            <div class="popover-head mono">WORKSPACE STATUS</div>
-            <div class="popover-kv">
-              <span class="muted-sm">Model</span>
-              <span class="mono" id="nav-popover-model">loading...</span>
-            </div>
-            <div class="popover-kv">
-              <span class="muted-sm">GitHub API</span>
-              <span class="mono" id="nav-popover-github">checking...</span>
-            </div>
-            <div class="popover-kv">
-              <span class="muted-sm">LLM API</span>
-              <span class="mono" id="nav-popover-llm">checking...</span>
-            </div>
-            <div class="popover-divider"></div>
-            <label class="popover-item">
-              <input type="checkbox" id="nav-cache-toggle" checked />
-              <span>SQLite 24h TTL Cache</span>
-            </label>
-            <button type="button" class="btn-outline-xs" id="nav-clear-cache-btn">Clear Cache</button>
-          </div>
-        </div>
+        <button type="button" class="square-badge mono" id="model-badge" title="Workspace Settings &amp; Usage">...</button>
+        <button type="button" class="square-badge" id="settings-btn" title="Settings &amp; Usage" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -282,6 +265,64 @@
       </div>
       <div class="reports-grid" id="saved-reports-grid"></div>
     </section>
+  </div>
+
+  <!-- Settings & Usage Hero Modal -->
+  <div class="modal-backdrop blur-backdrop hidden" id="settings-modal">
+    <div class="sharp-box settings-hero-card">
+      <div class="box-head">
+        <span class="eyebrow mono">WORKSPACE SETTINGS &amp; USAGE</span>
+        <button type="button" class="btn-outline-xs" id="close-settings-btn">Close</button>
+      </div>
+
+      <!-- Usage Telemetry Grid -->
+      <div class="settings-stats-grid">
+        <div class="settings-stat-cell">
+          <span class="stat-k mono">REPORTS</span>
+          <span class="stat-v mono" id="settings-reports-count">—</span>
+        </div>
+        <div class="settings-stat-cell">
+          <span class="stat-k mono">PROPOSALS</span>
+          <span class="stat-v mono" id="settings-proposals-count">—</span>
+        </div>
+        <div class="settings-stat-cell">
+          <span class="stat-k mono">SQLITE CACHE</span>
+          <span class="stat-v mono" id="settings-cache-stats">—</span>
+        </div>
+      </div>
+
+      <!-- Engine & Credentials -->
+      <div class="settings-section">
+        <div class="settings-row">
+          <span class="muted-sm">Active LLM Model</span>
+          <span class="mono" id="nav-popover-model">loading...</span>
+        </div>
+        <div class="settings-row">
+          <span class="muted-sm">LLM Endpoint</span>
+          <span class="mono" id="settings-llm-url">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="muted-sm">GitHub GraphQL API</span>
+          <span class="mono status-chip" id="nav-popover-github">checking...</span>
+        </div>
+        <div class="settings-row">
+          <span class="muted-sm">LLM Credentials</span>
+          <span class="mono status-chip" id="nav-popover-llm">checking...</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="settings-footer">
+        <label class="popover-item">
+          <input type="checkbox" id="nav-cache-toggle" checked />
+          <span>SQLite <span id="settings-ttl-hours">24</span>h TTL Cache</span>
+        </label>
+        <div class="head-group">
+          <button type="button" class="btn-outline-xs" id="nav-clear-cache-btn">Clear Cache</button>
+          <a href="/landing" class="btn-outline-xs">Landing Page ↗</a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Markdown Modal -->
