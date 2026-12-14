@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GapForge — GitHub Pain-Point Research Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/landing.css" />
+</head>
+<body>
+  <!-- Smooth Single-Peak Mountain Background -->
+  <div class="bg-mountain" aria-hidden="true">
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="none" fill="none">
+      <path
+        d="M 0 420 Q 340 385, 560 155 Q 720 35, 880 155 Q 1100 385, 1440 420 Z"
+        class="mountain-shape"
+      />
+      <path
+        d="M 0 420 Q 340 385, 560 155 Q 720 35, 880 155 Q 1100 385, 1440 420"
+        class="mountain-outline"
+      />
+    </svg>
+  </div>
+
+  <div class="shell">
+    <!-- Top Nav -->
+    <header class="topnav">
+      <a href="/landing" class="nav-brand">
+        <svg class="octocat-brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+        <span>GapForge</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#how-it-works" class="nav-link">Pipeline</a>
+        <a href="#cli-and-web" class="nav-link">Interfaces</a>
+        <a href="/#reports" class="nav-link">Reports</a>
+      </nav>
+
+      <div class="nav-right">
+        <a href="/" class="cta-btn">Launch App →</a>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero-split">
+      <div class="hero-copy">
+        <div class="eyebrow mono">OPEN-SOURCE PRODUCT INTELLIGENCE</div>
+        <h1 class="hero-headline">
+          Find validated gaps<br />
+          on GitHub <span class="serif-italic">before</span><br />
+          you build.
+        </h1>
+        <p class="hero-desc">
+          GapForge mines high-traction repositories for real user friction, maintainer
+          scope boundaries, and unmerged PRs — then synthesizes evidence-backed companion tool proposals.
+        </p>
+        <div class="hero-actions">
+          <a href="/" class="btn-solid">Start Researching →</a>
+          <a href="#how-it-works" class="btn-outline">How It Works</a>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 380 280" fill="none">
+          <defs>
+            <pattern id="diagHatch" width="8" height="8" patternTransform="rotate(35 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="0.9" opacity="0.45" />
+            </pattern>
+          </defs>
+          <polygon points="40,102 182,18 182,118 40,202" fill="var(--bg)" stroke="currentColor" stroke-width="1.2" />
+          <polygon points="88,162 230,78 230,178 88,262" fill="var(--bg)" stroke="currentColor" stroke-width="1.2" />
+          <polygon points="145,120 287,36 287,136 145,220" fill="currentColor" stroke="currentColor" stroke-width="1.2" />
+          <g transform="translate(200, 108) scale(1.35)">
+            <circle cx="12" cy="12" r="14" fill="var(--bg)" />
+            <path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </g>
+          <polygon points="205,172 347,88 347,188 205,272" fill="url(#diagHatch)" stroke="currentColor" stroke-width="1.2" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3-Stage Pipeline -->
+    <section class="section" id="how-it-works">
+      <div class="section-head">
+        <span class="eyebrow mono">THREE-STAGE ENGINE</span>
+        <h2>From raw GitHub signal to validated product specs.</h2>
+      </div>
+
+      <div class="grid-3">
+        <article class="box-card">
+          <div class="step-num mono">01 / DISCOVER</div>
+          <h3>Broad Triage</h3>
+          <p>
+            Queries GitHub GraphQL v4 for active repositories by topic, language, and star traction,
+            automatically skipping archived projects and static awesome-lists.
+          </p>
+        </article>
+
+        <article class="box-card">
+          <div class="step-num mono">02 / MINE</div>
+          <h3>Deep Pain Extraction</h3>
+          <p>
+            Reads the README, top 10 most-discussed open issues, thumbs-up counts, maintainer
+            <code>OWNER</code>/<code>MEMBER</code> scope rejections, and unmerged closed PRs.
+          </p>
+        </article>
+
+        <article class="box-card">
+          <div class="step-num mono">03 / DEDUPLICATE</div>
+          <h3>Ecosystem Verification</h3>
+          <p>
+            Searches GitHub for existing wrappers, CLIs, and dashboards before finalizing any
+            proposal, assigning a 1–10 validation score backed by real issue URLs.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interfaces & Caching -->
+    <section class="section" id="cli-and-web">
+      <div class="section-head">
+        <span class="eyebrow mono">WEB &amp; TERMINAL</span>
+        <h2>Built for interactive exploration and automated workflows.</h2>
+      </div>
+
+      <div class="grid-2">
+        <article class="box-card">
+          <div class="step-num mono">WEB WORKSPACE</div>
+          <h3>Real-Time SSE Research UI</h3>
+          <p>
+            Paste any GitHub repository URL or ecosystem query, watch live repository discovery,
+            bookmark briefs to Saved, and export JSON or Markdown in one click.
+          </p>
+          <a href="/" class="card-link mono">Open Web Workspace →</a>
+        </article>
+
+        <article class="box-card">
+          <div class="step-num mono">CLI + SQLITE CACHE</div>
+          <h3>Resilient Terminal Runner</h3>
+          <p>
+            Run headless research from your terminal with 24h SHA-256 SQLite caching
+            (<code>cache/github_cache.db</code>), reasoning-tag stripping, and self-healing Pydantic validation.
+          </p>
+          <pre class="code-snippet mono">.venv/bin/python main.py --query "Rust AI &amp; CLI tools"</pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span class="mono muted-sm">GapForge · GitHub GraphQL v4 + OpenAI-Compatible Agent</span>
+      <a href="/" class="btn-solid-sm">Launch App →</a>
+    </footer>
+  </div>
+</body>
+</html>

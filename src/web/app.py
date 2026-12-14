@@ -42,6 +42,13 @@ def index() -> HTMLResponse:
     return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
 
 
+@app.get("/landing", response_class=HTMLResponse)
+def landing() -> HTMLResponse:
+    """Serve the GapForge editorial landing page."""
+    html_path = STATIC_DIR / "landing.html"
+    return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     """Return service health, active model name, and credential readiness."""
