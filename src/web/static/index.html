@@ -10,25 +10,13 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <!-- Perspective Horizon Lines Background -->
-  <div class="bg-horizon" aria-hidden="true">
-    <svg viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none">
-      <!-- Horizontal perspective bands -->
-      <line x1="0" y1="24" x2="1440" y2="24" />
-      <line x1="0" y1="54" x2="1440" y2="54" />
-      <line x1="0" y1="94" x2="1440" y2="94" />
-      <line x1="0" y1="146" x2="1440" y2="146" />
-      <line x1="0" y1="208" x2="1440" y2="208" />
-      <!-- Converging rays toward vanishing point (720, -140) -->
-      <line x1="720" y1="-140" x2="-360" y2="240" />
-      <line x1="720" y1="-140" x2="0" y2="240" />
-      <line x1="720" y1="-140" x2="288" y2="240" />
-      <line x1="720" y1="-140" x2="540" y2="240" />
-      <line x1="720" y1="-140" x2="720" y2="240" />
-      <line x1="720" y1="-140" x2="900" y2="240" />
-      <line x1="720" y1="-140" x2="1152" y2="240" />
-      <line x1="720" y1="-140" x2="1440" y2="240" />
-      <line x1="720" y1="-140" x2="1800" y2="240" />
+  <!-- Concentric Horizon Arcs Background -->
+  <div class="bg-arcs" aria-hidden="true">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax meet" fill="none">
+      <circle cx="720" cy="260" r="140" />
+      <circle cx="720" cy="260" r="220" />
+      <circle cx="720" cy="260" r="300" />
+      <circle cx="720" cy="260" r="380" />
     </svg>
   </div>
 

@@ -54,26 +54,26 @@ body {
   min-height: 100vh;
 }
 
-/* Perspective Horizon Lines Background */
-.bg-horizon {
+/* Concentric Horizon Arcs Background */
+.bg-arcs {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 240px;
+  height: 260px;
   pointer-events: none;
   z-index: 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 55%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 55%, #000 100%);
+  -webkit-mask-image: radial-gradient(ellipse 65% 95% at 50% 100%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 65% 95% at 50% 100%, #000 35%, transparent 100%);
 }
 
-.bg-horizon svg {
+.bg-arcs svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.bg-horizon line {
+.bg-arcs circle {
   stroke: var(--horizon-line);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
