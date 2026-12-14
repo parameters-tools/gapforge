@@ -191,11 +191,19 @@
           </div>
           <div class="head-group">
             <span class="mono muted-sm" id="elapsed-timer">00:00</span>
+            <button type="button" class="btn-outline-xs" id="toggle-game-btn">Hide Game</button>
             <button type="button" class="btn-outline-xs" id="toggle-logs-btn">Details</button>
             <button type="button" class="btn-outline-xs hidden" id="stop-btn">Stop</button>
           </div>
         </div>
         <div class="live-repos-strip hidden" id="live-repos-strip"></div>
+        <div class="dino-wrap" id="dino-wrap">
+          <div class="dino-head mono">
+            <span>BOX JUMP · SPACE / ↑ / CLICK TO JUMP</span>
+            <span id="dino-score-text">HI 0000 · 0000</span>
+          </div>
+          <canvas id="dino-canvas" width="760" height="150"></canvas>
+        </div>
         <div class="log-feed mono hidden" id="log-feed"></div>
       </div>
 

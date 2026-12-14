@@ -46,6 +46,10 @@ const progressBox = document.getElementById("progress-box");
 const progressStatusLine = document.getElementById("progress-status-line");
 const progressStepLine = document.getElementById("progress-step-line");
 const toggleLogsBtn = document.getElementById("toggle-logs-btn");
+const toggleGameBtn = document.getElementById("toggle-game-btn");
+const dinoWrap = document.getElementById("dino-wrap");
+const dinoCanvas = document.getElementById("dino-canvas");
+const dinoScoreText = document.getElementById("dino-score-text");
 const elapsedTimer = document.getElementById("elapsed-timer");
 const liveReposStrip = document.getElementById("live-repos-strip");
 const logFeed = document.getElementById("log-feed");
@@ -675,6 +679,214 @@ mdModal.addEventListener("click", (e) => {
   if (e.target === mdModal) mdModal.classList.add("hidden");
 });
 
+/* Chrome Dino-Style Box Jump Mini-Game */
+const dinoCtx = dinoCanvas ? dinoCanvas.getContext("2d") : null;
+let dinoRaf = null;
+let dinoState = null;
+
+function getDinoColors() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    bg: cs.getPropertyValue("--bg").trim() || "#0b0b0d",
+    ink: cs.getPropertyValue("--ink").trim() || "#f4f0e8",
+    muted: cs.getPropertyValue("--muted").trim() || "#aaa6a0",
+    border: cs.getPropertyValue("--border").trim() || "#38363a",
+  };
+}
+
+function resetDinoState() {
+  const hi = Number(localStorage.getItem("gra_dino_hi") || "0");
+  dinoState = {
+    groundY: 122,
+    playerX: 54,
+    playerY: 122 - 22,
+    playerSize: 22,
+    vy: 0,
+    gravity: 0.68,
+    jumpForce: -11.4,
+    grounded: true,
+    speed: 4.8,
+    score: 0,
+    hiScore: hi,
+    frame: 0,
+    nextSpawn: 48,
+    obstacles: [],
+    ticks: [80, 210, 340, 490, 620, 740],
+    gameOver: false,
+  };
+  updateDinoScoreLabel();
+}
+
+function updateDinoScoreLabel() {
+  if (!dinoState || !dinoScoreText) return;
+  const s = String(Math.floor(dinoState.score)).padStart(4, "0");
+  const h = String(Math.floor(dinoState.hiScore)).padStart(4, "0");
+  dinoScoreText.textContent = `HI ${h} · ${s}`;
+}
+
+function triggerDinoJump() {
+  if (!dinoState) return;
+  if (dinoState.gameOver) {
+    resetDinoState();
+    return;
+  }
+  if (dinoState.grounded) {
+    dinoState.vy = dinoState.jumpForce;
+    dinoState.grounded = false;
+  }
+}
+
+function stepDinoGame() {
+  if (!dinoCtx || !dinoState || dinoWrap.classList.contains("hidden")) {
+    dinoRaf = null;
+    return;
+  }
+
+  const w = dinoCanvas.width;
+  const h = dinoCanvas.height;
+  const colors = getDinoColors();
+  const st = dinoState;
+
+  if (!st.gameOver) {
+    st.frame += 1;
+    st.score += 0.14;
+    st.speed = Math.min(9.5, 4.8 + st.score * 0.004);
+
+    if (st.score > st.hiScore) {
+      st.hiScore = Math.floor(st.score);
+      localStorage.setItem("gra_dino_hi", String(st.hiScore));
+    }
+    if (st.frame % 4 === 0) updateDinoScoreLabel();
+
+    // Physics
+    st.vy += st.gravity;
+    st.playerY += st.vy;
+    const floorTop = st.groundY - st.playerSize;
+    if (st.playerY >= floorTop) {
+      st.playerY = floorTop;
+      st.vy = 0;
+      st.grounded = true;
+    }
+
+    // Ground ticks
+    st.ticks = st.ticks.map((x) => (x - st.speed < 0 ? w + Math.random() * 40 : x - st.speed));
+
+    // Spawn obstacles
+    st.nextSpawn -= 1;
+    if (st.nextSpawn <= 0) {
+      const variants = [
+        { w: 14, h: 28 },
+        { w: 22, h: 20 },
+        { w: 16, h: 36 },
+        { w: 28, h: 24 },
+      ];
+      const v = variants[Math.floor(Math.random() * variants.length)];
+      st.obstacles.push({ x: w + 10, w: v.w, h: v.h });
+      st.nextSpawn = Math.floor(44 + Math.random() * 46 - Math.min(18, st.score * 0.02));
+    }
+
+    // Move obstacles & check AABB collision (2px forgiving inset)
+    for (let i = st.obstacles.length - 1; i >= 0; i -= 1) {
+      const ob = st.obstacles[i];
+      ob.x -= st.speed;
+      if (ob.x + ob.w < -10) {
+        st.obstacles.splice(i, 1);
+        continue;
+      }
+      const px1 = st.playerX + 3;
+      const py1 = st.playerY + 3;
+      const px2 = st.playerX + st.playerSize - 3;
+      const py2 = st.playerY + st.playerSize - 2;
+      const ox1 = ob.x + 2;
+      const oy1 = st.groundY - ob.h + 2;
+      const ox2 = ob.x + ob.w - 2;
+      const oy2 = st.groundY;
+
+      if (px1 < ox2 && px2 > ox1 && py1 < oy2 && py2 > oy1) {
+        st.gameOver = true;
+        updateDinoScoreLabel();
+      }
+    }
+  }
+
+  // Draw
+  dinoCtx.fillStyle = colors.bg;
+  dinoCtx.fillRect(0, 0, w, h);
+
+  // Ground line & ticks
+  dinoCtx.strokeStyle = colors.border;
+  dinoCtx.lineWidth = 1;
+  dinoCtx.beginPath();
+  dinoCtx.moveTo(0, st.groundY + 0.5);
+  dinoCtx.lineTo(w, st.groundY + 0.5);
+  dinoCtx.stroke();
+
+  dinoCtx.fillStyle = colors.muted;
+  st.ticks.forEach((tx) => {
+    dinoCtx.fillRect(Math.floor(tx), st.groundY + 6, 8, 1);
+  });
+
+  // Obstacles
+  dinoCtx.fillStyle = colors.muted;
+  st.obstacles.forEach((ob) => {
+    dinoCtx.fillRect(Math.floor(ob.x), st.groundY - ob.h, ob.w, ob.h);
+  });
+
+  // Player Box + minimal eye pixel
+  dinoCtx.fillStyle = colors.ink;
+  dinoCtx.fillRect(st.playerX, Math.floor(st.playerY), st.playerSize, st.playerSize);
+  dinoCtx.fillStyle = colors.bg;
+  dinoCtx.fillRect(st.playerX + st.playerSize - 7, Math.floor(st.playerY) + 5, 3, 3);
+
+  if (st.gameOver) {
+    dinoCtx.fillStyle = colors.ink;
+    dinoCtx.font = "600 12px 'JetBrains Mono', monospace";
+    dinoCtx.textAlign = "center";
+    dinoCtx.fillText("COLLISION · PRESS SPACE OR CLICK TO RETRY", w / 2, 54);
+    dinoCtx.textAlign = "left";
+  }
+
+  dinoRaf = requestAnimationFrame(stepDinoGame);
+}
+
+function startDinoGame() {
+  if (!dinoCtx) return;
+  stopDinoGame();
+  resetDinoState();
+  dinoWrap.classList.remove("hidden");
+  toggleGameBtn.textContent = "Hide Game";
+  dinoRaf = requestAnimationFrame(stepDinoGame);
+}
+
+function stopDinoGame() {
+  if (dinoRaf !== null) {
+    cancelAnimationFrame(dinoRaf);
+    dinoRaf = null;
+  }
+}
+
+dinoCanvas?.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  triggerDinoJump();
+});
+
+toggleGameBtn?.addEventListener("click", () => {
+  const hidden = dinoWrap.classList.toggle("hidden");
+  toggleGameBtn.textContent = hidden ? "Play Game" : "Hide Game";
+  if (!hidden && isResearchRunning && dinoRaf === null) {
+    dinoRaf = requestAnimationFrame(stepDinoGame);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" && e.code !== "ArrowUp") return;
+  const tag = (document.activeElement?.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if (!isResearchRunning || currentView !== "results" || dinoWrap.classList.contains("hidden")) return;
+  e.preventDefault();
+  triggerDinoJump();
+});
+
 /* Run Agent Stream */
 function finishRun() {
   isResearchRunning = false;
@@ -682,6 +894,7 @@ function finishRun() {
   runBtn.disabled = false;
   stopBtn.classList.add("hidden");
   stopTimer();
+  stopDinoGame();
   updateNavRunningPill();
 }
 
@@ -725,6 +938,7 @@ form.addEventListener("submit", (e) => {
   renderLiveRepos([]);
   logFeed.innerHTML = "";
   startTimer();
+  startDinoGame();
 
   const params = new URLSearchParams({
     query,
