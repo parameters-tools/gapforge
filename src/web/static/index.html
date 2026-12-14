@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GapForge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Navigation -->
+    <header class="topnav">
+      <div class="nav-brand" id="brand-home">
+        <svg class="octocat-brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+        <span>GapForge</span>
+      </div>
+
+      <nav class="nav-links">
+        <button type="button" class="nav-tab active" data-view="research">Research</button>
+        <button type="button" class="nav-tab" data-view="reports">Reports</button>
+        <button type="button" class="nav-tab" data-view="saved">Saved</button>
+      </nav>
+
+      <div class="nav-right">
+        <button type="button" class="nav-running-pill hidden" id="nav-running-pill" title="View live research progress">
+          <span class="spinner-xs" aria-hidden="true"></span>
+          <span>Researching...</span>
+        </button>
+        <div class="connect-btn" id="github-status-pill">
+          <svg class="octocat-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span id="github-status-text">GitHub Ready</span>
+        </div>
+        <button type="button" class="square-badge mono" id="theme-toggle-btn" title="Toggle Dark/Light Mode">◐</button>
+        <div class="nav-popover-anchor">
+          <button type="button" class="square-badge mono" id="model-badge" title="Model &amp; Settings">...</button>
+          <div class="popover-box nav-popover hidden" id="model-popover">
+            <div class="popover-head mono">WORKSPACE STATUS</div>
+            <div class="popover-kv">
+              <span class="muted-sm">Model</span>
+              <span class="mono" id="nav-popover-model">loading...</span>
+            </div>
+            <div class="popover-kv">
+              <span class="muted-sm">GitHub API</span>
+              <span class="mono" id="nav-popover-github">checking...</span>
+            </div>
+            <div class="popover-kv">
+              <span class="muted-sm">LLM API</span>
+              <span class="mono" id="nav-popover-llm">checking...</span>
+            </div>
+            <div class="popover-divider"></div>
+            <label class="popover-item">
+              <input type="checkbox" id="nav-cache-toggle" checked />
+              <span>SQLite 24h TTL Cache</span>
+            </label>
+            <button type="button" class="btn-outline-xs" id="nav-clear-cache-btn">Clear Cache</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: RESEARCH HERO -->
+    <main class="view-research" id="view-research">
+      <div class="hero-split">
+        <div class="hero-copy">
+          <div class="eyebrow mono">AI RESEARCH AGENT</div>
+          <h1 class="hero-headline">
+            Research the<br />
+            GitHub ecosystem<br />
+            <span class="serif-italic">with AI.</span>
+          </h1>
+          <p class="hero-desc">
+            Discover repositories, analyze code, compare approaches,<br />
+            and get structured research insights.
+          </p>
+        </div>
+
+        <!-- Geometric Wireframe Illustration -->
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 380 280" fill="none">
+            <defs>
+              <pattern id="diagHatch" width="8" height="8" patternTransform="rotate(35 0 0)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="0.9" opacity="0.45" />
+              </pattern>
+            </defs>
+            <!-- Top-left plane -->
+            <polygon points="40,102 182,18 182,118 40,202" fill="var(--bg)" stroke="currentColor" stroke-width="1.2" />
+            <!-- Bottom-left plane -->
+            <polygon points="88,162 230,78 230,178 88,262" fill="var(--bg)" stroke="currentColor" stroke-width="1.2" />
+            <!-- Center solid ink plane with Octocat -->
+            <polygon points="145,120 287,36 287,136 145,220" fill="currentColor" stroke="currentColor" stroke-width="1.2" />
+            <g transform="translate(200, 108) scale(1.35)">
+              <circle cx="12" cy="12" r="14" fill="var(--bg)" />
+              <path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </g>
+            <!-- Bottom-right hatched plane -->
+            <polygon points="205,172 347,88 347,188 205,272" fill="url(#diagHatch)" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Sharp Box Search Bar -->
+      <div class="search-wrap">
+        <form id="research-form" class="search-bar">
+          <div class="search-input-cell">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="text"
+              id="query-input"
+              class="search-input"
+              placeholder="Ask a research question or paste a GitHub link..."
+              required
+            />
+            <span class="target-repo-pill mono hidden" id="detected-repo-pill"></span>
+          </div>
+          <button type="button" class="search-filter-cell" id="cache-popover-btn" title="Cache &amp; Options">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </button>
+          <button type="submit" id="run-btn" class="search-submit-cell" title="Run Research Agent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </form>
+
+        <!-- Cache Options Popover -->
+        <div class="popover-box hidden" id="cache-popover">
+          <label class="popover-item">
+            <input type="checkbox" id="use-cache-toggle" checked />
+            <span>Use SQLite 24h TTL Cache</span>
+          </label>
+          <div class="popover-meta mono">Model: <span id="popover-model">loading...</span></div>
+          <button type="button" class="btn-outline-xs" id="clear-cache-btn">Clear Cache</button>
+        </div>
+      </div>
+
+      <!-- 4 Action Boxes -->
+      <div class="cards-4">
+        <button type="button" class="action-box" data-query="Discover high-traction Rust AI and CLI repositories with active community issues.">
+          <div class="action-box-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="arrow">→</span>
+          </div>
+          <h3>Discover</h3>
+          <p>Find relevant and high-quality repositories.</p>
+        </button>
+
+        <button type="button" class="action-box" data-query="Analyze top Python LLM observability repositories for setup bottlenecks and rejected PRs.">
+          <div class="action-box-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+            <span class="arrow">→</span>
+          </div>
+          <h3>Analyze</h3>
+          <p>Understand code, architecture, and design choices.</p>
+        </button>
+
+        <button type="button" class="action-box" data-query="Compare trending Go Kubernetes CLI tools and identify unaddressed workflow gaps.">
+          <div class="action-box-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span class="arrow">→</span>
+          </div>
+          <h3>Compare</h3>
+          <p>Evaluate repositories, models, or frameworks.</p>
+        </button>
+
+        <button type="button" class="action-box" data-query="Research local-first TypeScript developer tooling for validated pain points and companion tools.">
+          <div class="action-box-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="arrow">→</span>
+          </div>
+          <h3>Research</h3>
+          <p>Get a structured report with key insights and citations.</p>
+        </button>
+      </div>
+    </main>
+
+    <!-- VIEW 2: RESULTS / LIVE PIPELINE -->
+    <section class="view-page hidden" id="view-results">
+      <div class="subbar">
+        <button type="button" class="btn-outline-xs" id="back-home-btn">← Back to Research</button>
+      </div>
+
+      <!-- Minimalist Buffering Box -->
+      <div class="sharp-box loader-box hidden" id="progress-box">
+        <div class="loader-main">
+          <div class="loader-left">
+            <span class="spinner" aria-hidden="true"></span>
+            <div>
+              <div class="loader-status" id="progress-status-line">Starting research...</div>
+              <div class="loader-sub mono" id="progress-step-line">Step 1</div>
+            </div>
+          </div>
+          <div class="head-group">
+            <span class="mono muted-sm" id="elapsed-timer">00:00</span>
+            <button type="button" class="btn-outline-xs" id="toggle-logs-btn">Details</button>
+            <button type="button" class="btn-outline-xs hidden" id="stop-btn">Stop</button>
+          </div>
+        </div>
+        <div class="live-repos-strip hidden" id="live-repos-strip"></div>
+        <div class="log-feed mono hidden" id="log-feed"></div>
+      </div>
+
+      <!-- Error Box -->
+      <div class="sharp-box error-box hidden" id="error-box">
+        <p id="error-text" class="error-text"></p>
+      </div>
+
+      <!-- Report Output -->
+      <div id="report-section" class="hidden">
+        <div class="sharp-box summary-box">
+          <div class="box-head">
+            <span class="eyebrow mono">RESEARCH BRIEF</span>
+            <div class="head-group">
+              <button type="button" class="btn-outline-xs" id="save-report-btn">Save</button>
+              <button type="button" class="btn-outline-xs" id="view-md-btn">Markdown</button>
+              <a class="btn-outline-xs" id="download-json" href="#" download>JSON</a>
+              <a class="btn-outline-xs" id="download-md" href="#" download>MD</a>
+            </div>
+          </div>
+          <h2 class="summary-headline" id="search-focus"></h2>
+          <div class="repos-row" id="evaluated-repos"></div>
+        </div>
+
+        <div class="proposals-stack" id="proposals-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: REPORTS LIST -->
+    <section class="view-page hidden" id="view-reports">
+      <div class="page-head-row">
+        <div class="page-head">
+          <h2>Reports</h2>
+          <p class="muted-sm">Previously generated GitHub pain-point research briefs.</p>
+        </div>
+        <div class="reports-toolbar">
+          <div class="toolbar-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="reports-search"
+              class="toolbar-input"
+              placeholder="Search reports or repos..."
+              aria-label="Search reports"
+            />
+          </div>
+          <select id="reports-filter" class="toolbar-select" aria-label="Filter reports">
+            <option value="all">All Reports</option>
+            <option value="saved">Saved Only</option>
+          </select>
+          <select id="reports-sort" class="toolbar-select" aria-label="Sort reports">
+            <option value="newest">Newest First</option>
+            <option value="insights">Most Insights</option>
+          </select>
+        </div>
+      </div>
+      <div class="reports-grid" id="all-reports-grid"></div>
+    </section>
+
+    <!-- VIEW 4: SAVED BOOKMARKS -->
+    <section class="view-page hidden" id="view-saved">
+      <div class="page-head-row">
+        <div class="page-head">
+          <h2>Saved</h2>
+          <p class="muted-sm">Bookmarked research reports for quick access.</p>
+        </div>
+      </div>
+      <div class="reports-grid" id="saved-reports-grid"></div>
+    </section>
+  </div>
+
+  <!-- Markdown Modal -->
+  <div class="modal-backdrop hidden" id="md-modal">
+    <div class="sharp-box modal-box">
+      <div class="box-head">
+        <span class="eyebrow mono">MARKDOWN BRIEF</span>
+        <div class="head-group">
+          <button type="button" class="btn-solid-xs" id="copy-md-btn">Copy</button>
+          <button type="button" class="btn-outline-xs" id="close-md-btn">Close</button>
+        </div>
+      </div>
+      <pre class="md-preview mono" id="md-preview-content"></pre>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

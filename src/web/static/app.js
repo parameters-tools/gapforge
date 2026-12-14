@@ -1,0 +1,796 @@
+const navTabs = document.querySelectorAll(".nav-tab");
+const brandHome = document.getElementById("brand-home");
+const backHomeBtn = document.getElementById("back-home-btn");
+
+const viewResearch = document.getElementById("view-research");
+const viewResults = document.getElementById("view-results");
+const viewReports = document.getElementById("view-reports");
+const viewSaved = document.getElementById("view-saved");
+
+const allReportsGrid = document.getElementById("all-reports-grid");
+const savedReportsGrid = document.getElementById("saved-reports-grid");
+const reportsSearchInput = document.getElementById("reports-search");
+const reportsFilterSelect = document.getElementById("reports-filter");
+const reportsSortSelect = document.getElementById("reports-sort");
+
+const form = document.getElementById("research-form");
+const queryInput = document.getElementById("query-input");
+const detectedRepoPill = document.getElementById("detected-repo-pill");
+const useCacheToggle = document.getElementById("use-cache-toggle");
+const cachePopoverBtn = document.getElementById("cache-popover-btn");
+const cachePopover = document.getElementById("cache-popover");
+const popoverModel = document.getElementById("popover-model");
+const clearCacheBtn = document.getElementById("clear-cache-btn");
+const runBtn = document.getElementById("run-btn");
+const stopBtn = document.getElementById("stop-btn");
+
+const githubStatusText = document.getElementById("github-status-text");
+const modelBadge = document.getElementById("model-badge");
+const modelPopover = document.getElementById("model-popover");
+const navPopoverModel = document.getElementById("nav-popover-model");
+const navPopoverGithub = document.getElementById("nav-popover-github");
+const navPopoverLlm = document.getElementById("nav-popover-llm");
+const navCacheToggle = document.getElementById("nav-cache-toggle");
+const navClearCacheBtn = document.getElementById("nav-clear-cache-btn");
+const themeToggleBtn = document.getElementById("theme-toggle-btn");
+const navRunningPill = document.getElementById("nav-running-pill");
+
+const progressBox = document.getElementById("progress-box");
+const progressStatusLine = document.getElementById("progress-status-line");
+const progressStepLine = document.getElementById("progress-step-line");
+const toggleLogsBtn = document.getElementById("toggle-logs-btn");
+const elapsedTimer = document.getElementById("elapsed-timer");
+const liveReposStrip = document.getElementById("live-repos-strip");
+const logFeed = document.getElementById("log-feed");
+
+const errorBox = document.getElementById("error-box");
+const errorText = document.getElementById("error-text");
+
+const reportSection = document.getElementById("report-section");
+const searchFocusEl = document.getElementById("search-focus");
+const evaluatedReposEl = document.getElementById("evaluated-repos");
+const proposalsGrid = document.getElementById("proposals-grid");
+const saveReportBtn = document.getElementById("save-report-btn");
+const viewMdBtn = document.getElementById("view-md-btn");
+const downloadJsonLink = document.getElementById("download-json");
+const downloadMdLink = document.getElementById("download-md");
+
+const mdModal = document.getElementById("md-modal");
+const mdPreviewContent = document.getElementById("md-preview-content");
+const copyMdBtn = document.getElementById("copy-md-btn");
+const closeMdBtn = document.getElementById("close-md-btn");
+const toastEl = document.getElementById("toast");
+
+let allReports = [];
+let reportsLoaded = false;
+let activeFilename = null;
+let activeEventSource = null;
+let isResearchRunning = false;
+let currentView = "research";
+let returnView = "research";
+let timerInterval = null;
+let startTimeMs = 0;
+
+/* Theme */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("gra_theme", theme);
+  themeToggleBtn.textContent = theme === "dark" ? "☀" : "◐";
+  themeToggleBtn.title = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+}
+
+applyTheme(localStorage.getItem("gra_theme") || "dark");
+
+themeToggleBtn.addEventListener("click", () => {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(current === "dark" ? "light" : "dark");
+});
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.remove("hidden");
+  setTimeout(() => toastEl.classList.add("hidden"), 2500);
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatEvidenceLabel(url) {
+  const m = String(url).match(/github\.com\/([^/]+\/[^/]+)\/(issues|pull)\/(\d+)/i);
+  if (m) {
+    return `${m[2].toLowerCase() === "pull" ? "PR" : "Issue"} #${m[3]}`;
+  }
+  return url;
+}
+
+function formatReportDate(ts) {
+  const m = String(ts || "").match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/);
+  if (!m) return ts || "Unknown date";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthName = months[Number(m[2]) - 1] || m[2];
+  return `${monthName} ${Number(m[3])}, ${m[1]} · ${m[4]}:${m[5]}`;
+}
+
+/* Navigation */
+function getFilteredReports() {
+  const q = (reportsSearchInput?.value || "").trim().toLowerCase();
+  const filterMode = reportsFilterSelect?.value || "all";
+  const sortMode = reportsSortSelect?.value || "newest";
+  const saved = getSavedFilenames();
+
+  let list = [...allReports];
+  if (filterMode === "saved") {
+    list = list.filter((r) => saved.includes(r.filename));
+  }
+  if (q) {
+    list = list.filter(
+      (r) =>
+        (r.search_focus || "").toLowerCase().includes(q) ||
+        (r.evaluated_repos || []).some((repo) => repo.toLowerCase().includes(q))
+    );
+  }
+  if (sortMode === "insights") {
+    list.sort((a, b) => (b.proposal_count || 0) - (a.proposal_count || 0));
+  }
+  return list;
+}
+
+function updateNavRunningPill() {
+  const shouldShow = isResearchRunning && currentView !== "results";
+  navRunningPill.classList.toggle("hidden", !shouldShow);
+}
+
+function updateBackButton() {
+  const labels = {
+    reports: "← Back to Reports",
+    saved: "← Back to Saved",
+    research: "← Back to Research",
+  };
+  backHomeBtn.textContent = labels[returnView] || "← Back to Research";
+}
+
+function switchView(name, { forceHome = false } = {}) {
+  let target = name;
+  if (target === "research" && isResearchRunning && !forceHome) {
+    target = "results";
+  }
+
+  currentView = target;
+  [viewResearch, viewResults, viewReports, viewSaved].forEach((v) => v.classList.add("hidden"));
+  const activeNav = target === "results" ? returnView : target;
+  navTabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.view === activeNav));
+
+  if (target === "research") viewResearch.classList.remove("hidden");
+  if (target === "results") {
+    updateBackButton();
+    viewResults.classList.remove("hidden");
+  }
+  if (target === "reports") {
+    renderReportsGrid(allReportsGrid, getFilteredReports(), "No matching reports found.");
+    viewReports.classList.remove("hidden");
+  }
+  if (target === "saved") {
+    const saved = getSavedFilenames();
+    const filtered = allReports.filter((r) => saved.includes(r.filename));
+    renderReportsGrid(savedReportsGrid, filtered, "No saved reports yet.");
+    viewSaved.classList.remove("hidden");
+  }
+
+  updateNavRunningPill();
+}
+
+[reportsSearchInput, reportsFilterSelect, reportsSortSelect].forEach((el) => {
+  el?.addEventListener("input", () => {
+    renderReportsGrid(allReportsGrid, getFilteredReports(), "No matching reports found.");
+  });
+  el?.addEventListener("change", () => {
+    renderReportsGrid(allReportsGrid, getFilteredReports(), "No matching reports found.");
+  });
+});
+
+navTabs.forEach((btn) => {
+  btn.addEventListener("click", () => switchView(btn.dataset.view));
+});
+brandHome.addEventListener("click", () => switchView("research"));
+backHomeBtn.addEventListener("click", () =>
+  switchView(returnView, { forceHome: returnView === "research" })
+);
+navRunningPill.addEventListener("click", () => {
+  returnView = "research";
+  switchView("results");
+});
+
+/* Saved Bookmarks */
+function getSavedFilenames() {
+  try {
+    return JSON.parse(localStorage.getItem("gra_saved_reports") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function updateSaveButton() {
+  if (!activeFilename) return;
+  const saved = getSavedFilenames();
+  saveReportBtn.textContent = saved.includes(activeFilename) ? "Saved ★" : "Save";
+}
+
+function toggleSavedReport(filename) {
+  if (!filename) return false;
+  const saved = getSavedFilenames();
+  const idx = saved.indexOf(filename);
+  let nowSaved = false;
+  if (idx >= 0) {
+    saved.splice(idx, 1);
+    showToast("Removed from Saved.");
+  } else {
+    saved.push(filename);
+    nowSaved = true;
+    showToast("Saved report.");
+  }
+  localStorage.setItem("gra_saved_reports", JSON.stringify(saved));
+  if (activeFilename === filename) {
+    updateSaveButton();
+  }
+  return nowSaved;
+}
+
+saveReportBtn.addEventListener("click", () => {
+  toggleSavedReport(activeFilename);
+});
+
+/* Popovers & Cache Sync */
+cachePopoverBtn.addEventListener("click", () => {
+  modelPopover.classList.add("hidden");
+  cachePopover.classList.toggle("hidden");
+});
+
+modelBadge.addEventListener("click", () => {
+  cachePopover.classList.add("hidden");
+  modelPopover.classList.toggle("hidden");
+});
+
+useCacheToggle.addEventListener("change", () => {
+  navCacheToggle.checked = useCacheToggle.checked;
+});
+
+navCacheToggle.addEventListener("change", () => {
+  useCacheToggle.checked = navCacheToggle.checked;
+});
+
+document.addEventListener("click", (e) => {
+  if (!cachePopover.contains(e.target) && !cachePopoverBtn.contains(e.target)) {
+    cachePopover.classList.add("hidden");
+  }
+  if (!modelPopover.contains(e.target) && !modelBadge.contains(e.target)) {
+    modelPopover.classList.add("hidden");
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    cachePopover.classList.add("hidden");
+    modelPopover.classList.add("hidden");
+    mdModal.classList.add("hidden");
+  }
+});
+
+/* Action Boxes */
+document.querySelectorAll(".action-box").forEach((box) => {
+  box.addEventListener("click", () => {
+    queryInput.value = box.dataset.query;
+    updateDetectedRepoPill();
+    queryInput.focus();
+  });
+});
+
+/* Timer & Logs */
+function startTimer() {
+  stopTimer();
+  startTimeMs = Date.now();
+  elapsedTimer.textContent = "00:00";
+  timerInterval = setInterval(() => {
+    const secs = Math.floor((Date.now() - startTimeMs) / 1000);
+    elapsedTimer.textContent = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function appendLog(html) {
+  const line = document.createElement("div");
+  line.innerHTML = html;
+  logFeed.appendChild(line);
+  logFeed.scrollTop = logFeed.scrollHeight;
+}
+
+function extractGitHubRepo(text) {
+  const urlMatch = String(text || "").match(/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/i);
+  if (urlMatch) {
+    return `${urlMatch[1]}/${urlMatch[2].replace(/\.git$/i, "")}`;
+  }
+  const slugMatch = String(text || "").trim().match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+  if (slugMatch) {
+    return `${slugMatch[1]}/${slugMatch[2]}`;
+  }
+  return null;
+}
+
+function updateDetectedRepoPill() {
+  const repo = extractGitHubRepo(queryInput.value);
+  if (repo) {
+    detectedRepoPill.textContent = `TARGET: ${repo}`;
+    detectedRepoPill.classList.remove("hidden");
+  } else {
+    detectedRepoPill.classList.add("hidden");
+  }
+}
+
+queryInput.addEventListener("input", updateDetectedRepoPill);
+
+function renderLiveRepos(repos, isDoneAll = false) {
+  if (!repos.length) {
+    liveReposStrip.classList.add("hidden");
+    liveReposStrip.innerHTML = "";
+    return;
+  }
+  liveReposStrip.classList.remove("hidden");
+  liveReposStrip.innerHTML = repos
+    .map((repo, i) => {
+      const done = isDoneAll || i < repos.length - 1;
+      return `
+        <span class="live-repo-chip ${done ? "done" : ""}">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>${escapeHtml(repo)}</span>
+        </span>
+      `;
+    })
+    .join("");
+}
+
+function describeToolCall(toolName, rawArgs) {
+  if (toolName === "discover_repos") return "Discovering repositories...";
+  if (toolName === "inspect_repo_pain_points") {
+    try {
+      const a = JSON.parse(rawArgs);
+      if (a.owner && a.name) return `Analyzing ${a.owner}/${a.name}...`;
+    } catch {}
+    return "Analyzing repository pain points...";
+  }
+  if (toolName === "check_existing_solutions") return "Checking existing solutions...";
+  return `Running ${toolName}...`;
+}
+
+toggleLogsBtn.addEventListener("click", () => {
+  const hidden = logFeed.classList.toggle("hidden");
+  toggleLogsBtn.textContent = hidden ? "Details" : "Hide";
+});
+
+/* Render Report */
+function renderReport(report, filename) {
+  activeFilename = filename;
+  errorBox.classList.add("hidden");
+  reportSection.classList.remove("hidden");
+  searchFocusEl.textContent = report.search_focus || "Research Report";
+
+  evaluatedReposEl.innerHTML = (report.evaluated_repos || [])
+    .map(
+      (repo) =>
+        `<a class="repo-pill" href="https://github.com/${escapeHtml(repo)}" target="_blank" rel="noopener">${escapeHtml(repo)}</a>`
+    )
+    .join("");
+
+  if (filename) {
+    downloadJsonLink.href = `/api/reports/${encodeURIComponent(filename)}/download?fmt=json`;
+    downloadMdLink.href = `/api/reports/${encodeURIComponent(filename)}/download?fmt=md`;
+    updateSaveButton();
+  }
+
+  proposalsGrid.innerHTML = (report.proposals || [])
+    .map((p) => {
+      const hasScore = typeof p.validation_score === "number";
+      const scoreLabel = hasScore ? `${p.validation_score}/10` : "N/A";
+      const scoreClass = hasScore && p.validation_score >= 8 ? "high" : "";
+      const alternatives = p.existing_alternatives_analysis || "No deduplication notes recorded.";
+      const evidenceList = p.evidence_urls || [];
+      const evidenceHtml = evidenceList
+        .map(
+          (url) =>
+            `<a class="evidence-pill" href="${escapeHtml(url)}" target="_blank" rel="noopener" title="${escapeHtml(url)}">${escapeHtml(formatEvidenceLabel(url))} ↗</a>`
+        )
+        .join("");
+
+      return `
+        <article class="sharp-box proposal-card">
+          <div class="proposal-head">
+            <div>
+              <h3 class="proposal-title">${escapeHtml(p.tool_name)}</h3>
+              <a class="proposal-repo mono" href="https://github.com/${escapeHtml(p.target_repo)}" target="_blank" rel="noopener">${escapeHtml(p.target_repo)}</a>
+            </div>
+            <span class="score-box ${scoreClass}">${escapeHtml(scoreLabel)}</span>
+          </div>
+          <div class="proposal-grid">
+            <div class="cell">
+              <h4>Pain Point</h4>
+              <p>${escapeHtml(p.pain_point_summary)}</p>
+            </div>
+            <div class="cell">
+              <h4>Proposed Tool</h4>
+              <p>${escapeHtml(p.proposed_solution)}</p>
+            </div>
+          </div>
+          <details class="proposal-details">
+            <summary>
+              <span>ARCHITECTURE, UPSTREAM GAP &amp; EVIDENCE (${evidenceList.length})</span>
+              <span>+</span>
+            </summary>
+            <div class="details-grid">
+              <div class="cell">
+                <h4>Why Upstream Won't Build It</h4>
+                <p>${escapeHtml(p.why_upstream_wont_build_it)}</p>
+              </div>
+              <div class="cell">
+                <h4>MVP Architecture</h4>
+                <p>${escapeHtml(p.mvp_architecture)}</p>
+              </div>
+              <div class="cell full">
+                <h4>Existing Alternatives</h4>
+                <p>${escapeHtml(alternatives)}</p>
+              </div>
+              <div class="cell full">
+                <h4>Evidence Links</h4>
+                <div class="evidence-pills">${evidenceHtml}</div>
+              </div>
+            </div>
+          </details>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderReportsGrid(container, reports, emptyMsg = "No reports yet.") {
+  if (!reportsLoaded) {
+    container.innerHTML = `
+      <div class="empty-state-box">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Loading reports...</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (!reports.length) {
+    container.innerHTML = `
+      <div class="empty-state-box">
+        <h3>${escapeHtml(emptyMsg)}</h3>
+        <p>Run a new GitHub research query to generate structured companion tool proposals.</p>
+        <button type="button" class="btn-solid-xs empty-cta-btn">Start Research</button>
+      </div>
+    `;
+    container.querySelector(".empty-cta-btn")?.addEventListener("click", () => switchView("research"));
+    return;
+  }
+
+  const savedSet = new Set(getSavedFilenames());
+  container.innerHTML = reports
+    .map((r) => {
+      const count = r.proposal_count ?? 0;
+      const insightLabel = `${count} ${count === 1 ? "insight" : "insights"}`;
+      const repos = r.evaluated_repos || [];
+      const repoChips = repos
+        .slice(0, 3)
+        .map((repo) => `<span class="report-repo-chip">${escapeHtml(repo)}</span>`)
+        .join("");
+      const moreChip =
+        repos.length > 3 ? `<span class="report-repo-chip">+${repos.length - 3}</span>` : "";
+      const isSaved = savedSet.has(r.filename);
+      const bookmarkIcon = isSaved
+        ? `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+
+      return `
+        <article class="report-tile" tabindex="0" role="button" data-filename="${escapeHtml(r.filename)}">
+          <div class="report-tile-top">
+            <span class="report-date">${escapeHtml(formatReportDate(r.timestamp))}</span>
+            <div class="report-tile-badges">
+              <span class="insight-badge">${escapeHtml(insightLabel)}</span>
+              <button
+                type="button"
+                class="bookmark-btn ${isSaved ? "saved" : ""}"
+                data-filename="${escapeHtml(r.filename)}"
+                aria-pressed="${isSaved ? "true" : "false"}"
+                title="${isSaved ? "Remove from Saved" : "Save report"}"
+              >
+                ${bookmarkIcon}
+                <span>${isSaved ? "Saved" : "Save"}</span>
+              </button>
+            </div>
+          </div>
+          <h3 class="report-tile-title">${escapeHtml(r.search_focus)}</h3>
+          ${repos.length ? `<div class="report-repos">${repoChips}${moreChip}</div>` : ""}
+          <div class="report-tile-foot">
+            <span>${escapeHtml(r.filename)}</span>
+            <span>Open Brief →</span>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  container.querySelectorAll(".bookmark-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSavedReport(btn.dataset.filename);
+      if (currentView === "reports") {
+        renderReportsGrid(allReportsGrid, getFilteredReports(), "No matching reports found.");
+      } else if (currentView === "saved") {
+        const saved = getSavedFilenames();
+        renderReportsGrid(
+          savedReportsGrid,
+          allReports.filter((r) => saved.includes(r.filename)),
+          "No saved reports yet."
+        );
+      }
+    });
+  });
+
+  container.querySelectorAll(".report-tile").forEach((tile) => {
+    tile.addEventListener("click", () => openReport(tile.dataset.filename));
+    tile.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openReport(tile.dataset.filename);
+      }
+    });
+  });
+}
+
+async function openReport(filename) {
+  try {
+    const res = await fetch(`/api/reports/${encodeURIComponent(filename)}`);
+    if (!res.ok) throw new Error("Failed to load report");
+    const report = await res.json();
+    if (currentView === "reports" || currentView === "saved") {
+      returnView = currentView;
+    } else {
+      returnView = "research";
+    }
+    progressBox.classList.add("hidden");
+    renderReport(report, filename);
+    switchView("results");
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+function formatModelShortTag(modelName) {
+  if (!modelName) return "LLM";
+  const parts = String(modelName).split(/[/-]/).filter(Boolean);
+  const last = parts[parts.length - 1] || modelName;
+  return last.slice(0, 6).toUpperCase();
+}
+
+async function loadHealth() {
+  try {
+    const res = await fetch("/api/health");
+    const data = await res.json();
+    const modelName = data.model || "unknown";
+    githubStatusText.textContent = data.github_configured ? "GitHub Connected" : "Connect GitHub";
+    popoverModel.textContent = modelName;
+    navPopoverModel.textContent = modelName;
+    navPopoverGithub.textContent = data.github_configured ? "Connected" : "Missing Token";
+    navPopoverLlm.textContent = data.llm_configured ? "Configured" : "Missing Key";
+    modelBadge.textContent = formatModelShortTag(modelName);
+    modelBadge.title = `Model: ${modelName}`;
+  } catch {
+    githubStatusText.textContent = "Offline";
+    modelBadge.textContent = "OFF";
+  }
+}
+
+async function loadReports() {
+  try {
+    const res = await fetch("/api/reports");
+    const data = await res.json();
+    allReports = data.reports || [];
+  } catch {
+    allReports = [];
+  } finally {
+    reportsLoaded = true;
+    if (!viewReports.classList.contains("hidden")) {
+      renderReportsGrid(allReportsGrid, getFilteredReports(), "No matching reports found.");
+    }
+    if (!viewSaved.classList.contains("hidden")) {
+      const saved = getSavedFilenames();
+      renderReportsGrid(
+        savedReportsGrid,
+        allReports.filter((r) => saved.includes(r.filename)),
+        "No saved reports yet."
+      );
+    }
+  }
+}
+
+/* Markdown Modal */
+viewMdBtn.addEventListener("click", async () => {
+  if (!activeFilename) return;
+  try {
+    const res = await fetch(`/api/reports/${encodeURIComponent(activeFilename)}/markdown`);
+    if (!res.ok) throw new Error("Failed to load Markdown brief.");
+    mdPreviewContent.textContent = await res.text();
+    mdModal.classList.remove("hidden");
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+copyMdBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(mdPreviewContent.textContent);
+    showToast("Markdown copied.");
+  } catch {
+    showToast("Clipboard permission denied.");
+  }
+});
+
+closeMdBtn.addEventListener("click", () => mdModal.classList.add("hidden"));
+mdModal.addEventListener("click", (e) => {
+  if (e.target === mdModal) mdModal.classList.add("hidden");
+});
+
+/* Run Agent Stream */
+function finishRun() {
+  isResearchRunning = false;
+  activeEventSource = null;
+  runBtn.disabled = false;
+  stopBtn.classList.add("hidden");
+  stopTimer();
+  updateNavRunningPill();
+}
+
+stopBtn.addEventListener("click", () => {
+  if (activeEventSource) {
+    activeEventSource.close();
+  }
+  finishRun();
+  progressStatusLine.textContent = "Stopped";
+  appendLog("<strong>[!] Stopped by user.</strong>");
+});
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const rawQuery = queryInput.value.trim();
+  if (!rawQuery) return;
+
+  const detectedRepo = extractGitHubRepo(rawQuery);
+  const isBareRepoOrUrl =
+    detectedRepo &&
+    (rawQuery === detectedRepo || /^https?:\/\/(www\.)?github\.com\/[^/\s]+\/[^/\s]+\/?$/i.test(rawQuery));
+  const query = isBareRepoOrUrl
+    ? `Deeply inspect ${detectedRepo} for validated user pain points, maintainer scope boundaries, and propose companion developer tools.`
+    : rawQuery;
+
+  if (activeEventSource) activeEventSource.close();
+
+  const liveRepos = [];
+  isResearchRunning = true;
+  returnView = "research";
+  switchView("results");
+  runBtn.disabled = true;
+  stopBtn.classList.remove("hidden");
+  errorBox.classList.add("hidden");
+  reportSection.classList.add("hidden");
+  progressBox.classList.remove("hidden");
+  logFeed.classList.add("hidden");
+  toggleLogsBtn.textContent = "Details";
+  progressStatusLine.textContent = "Starting research...";
+  progressStepLine.textContent = "Initializing";
+  renderLiveRepos([]);
+  logFeed.innerHTML = "";
+  startTimer();
+
+  const params = new URLSearchParams({
+    query,
+    use_cache: useCacheToggle.checked ? "true" : "false",
+  });
+
+  const es = new EventSource(`/api/run/stream?${params.toString()}`);
+  activeEventSource = es;
+
+  es.addEventListener("step", (ev) => {
+    const d = JSON.parse(ev.data);
+    progressStepLine.textContent = `Step ${d.step} of ${d.max_steps} · ${d.model}`;
+    if (d.step > 1) {
+      progressStatusLine.textContent = "Synthesizing insights...";
+      renderLiveRepos(liveRepos, true);
+    }
+    appendLog(`<strong>[Step ${d.step}/${d.max_steps}]</strong> Calling ${escapeHtml(d.model)}...`);
+  });
+
+  es.addEventListener("tool_call", (ev) => {
+    const d = JSON.parse(ev.data);
+    progressStatusLine.textContent = describeToolCall(d.tool, d.args);
+    if (d.tool === "inspect_repo_pain_points") {
+      try {
+        const a = JSON.parse(d.args);
+        if (a.owner && a.name) {
+          const slug = `${a.owner}/${a.name}`;
+          if (!liveRepos.includes(slug)) liveRepos.push(slug);
+          renderLiveRepos(liveRepos, false);
+        }
+      } catch {}
+    } else if (d.tool === "check_existing_solutions" && liveRepos.length) {
+      renderLiveRepos(liveRepos, true);
+    }
+    appendLog(`&nbsp;&nbsp;-> <strong>${escapeHtml(d.tool)}</strong>(${escapeHtml(d.args)})`);
+  });
+
+  es.addEventListener("warning", (ev) => {
+    const d = JSON.parse(ev.data);
+    progressStatusLine.textContent = "Refining structured output...";
+    appendLog(`[!] ${escapeHtml(d.message)}`);
+  });
+
+  es.addEventListener("complete", (ev) => {
+    const d = JSON.parse(ev.data);
+    es.close();
+    finishRun();
+    progressBox.classList.add("hidden");
+    appendLog(`<strong>Done!</strong> Saved ${escapeHtml(d.filename)}`);
+
+    renderReport(d.report, d.filename);
+    loadReports();
+    showToast("Research report ready!");
+  });
+
+  es.addEventListener("agent_error", (ev) => {
+    const d = JSON.parse(ev.data);
+    es.close();
+    finishRun();
+    progressBox.classList.add("hidden");
+    errorBox.classList.remove("hidden");
+    errorText.textContent = d.message || "Agent execution failed.";
+  });
+
+  es.onerror = () => {
+    if (isResearchRunning) {
+      es.close();
+      finishRun();
+      progressBox.classList.add("hidden");
+      errorBox.classList.remove("hidden");
+      errorText.textContent = "Connection to agent stream closed unexpectedly.";
+    }
+  };
+});
+
+async function handleClearCache() {
+  try {
+    const res = await fetch("/api/cache/clear", { method: "POST" });
+    const data = await res.json();
+    showToast(`Cleared ${data.cleared} cached entries.`);
+  } catch {
+    showToast("Failed to clear cache.");
+  }
+}
+
+clearCacheBtn.addEventListener("click", handleClearCache);
+navClearCacheBtn.addEventListener("click", handleClearCache);
+
+loadHealth();
+loadReports();
+
+const initialHash = window.location.hash.replace("#", "");
+if (initialHash === "reports" || initialHash === "saved") {
+  switchView(initialHash);
+}
